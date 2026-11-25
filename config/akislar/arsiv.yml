@@ -1,0 +1,13 @@
+# Seyrek yayın yapan kaynaklar. limit: tek kaynağın listeyi doldurmasını önler.
+- url: https://gokhansengun.com/feed.xml
+  title: "Gökhan Şengün"
+  limit: 1
+- url: https://www.kozmikanafor.com/feed/
+  title: "Kozmik Anafor"
+  limit: 1
+- url: https://astrapera.com/feed/
+  title: "Astrapera"
+  limit: 1
+- url: https://medium.com/feed/@dfisek
+  title: "Doruk Fişek"
+  limit: 1

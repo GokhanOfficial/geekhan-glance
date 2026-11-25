@@ -1,0 +1,20 @@
+# Bilim ve tıp kaynakları. limit: tek kaynağın listeyi doldurmasını önler.
+- url: https://sarkac.org/feed/
+  title: "Sarkaç"
+  hide-description: true   # özet alanı ham <img> kodu içeriyor
+  limit: 2
+- url: https://acilci.net/feed/
+  title: "Acilci.Net"
+  limit: 2
+- url: https://dunyadanesintiler.substack.com/feed
+  title: "Dünyadan Esintiler"
+  limit: 2
+- url: https://gelecekbilimde.net/feed/
+  title: "Gelecek Bilimde"
+  limit: 2
+- url: https://www.matematiksel.org/feed/
+  title: "Matematiksel"
+  limit: 2
+- url: https://evrimagaci.org/kategori/fizik-23/rss.xml
+  title: "Evrim Ağacı - Fizik"
+  limit: 2

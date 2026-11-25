@@ -1,0 +1,28 @@
+# Yazılım ve mühendislik kaynakları. limit: tek kaynağın listeyi doldurmasını önler.
+- url: https://metinagaoglu.com/feed/
+  title: "Metin Ağaoğlu"
+  limit: 2
+- url: https://muhammetsafak.com/tr/muhendislik/rss.xml
+  title: "Muhammet Şafak"
+  limit: 2
+- url: https://zaryob.github.io/feed.xml
+  title: "Süleyman Poyraz"
+  limit: 2
+- url: https://buraksenyurt.github.io/feed.xml
+  title: "Burak Selim Şenyurt"
+  limit: 2
+- url: https://erenulutas.com/feed.xml
+  title: "Eren'in Mühendislik Gazetesi"
+  limit: 2
+- url: https://sezer.in/feed/
+  title: "Sezer Şanlıkan"
+  limit: 2
+- url: https://devopen.io/tr/feed/
+  title: "DevOpen"
+  limit: 2
+- url: https://medium.com/feed/turknettech
+  title: "TurkNet Tech"
+  limit: 2
+- url: https://medium.com/feed/@alican-kiraz1
+  title: "Alican Kiraz"
+  limit: 2

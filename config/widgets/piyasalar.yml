@@ -1,0 +1,90 @@
+# Döviz, altın ve borsa tek tabloda.
+# Döviz ve endeksler: Yahoo Finance. Altın: Gramhane satış fiyatı.
+# Altın grafiği yaklaşıktır: ons altın (GC=F) ile dolar kurunun çarpımından çizilir.
+- type: custom-api
+  title: Piyasalar
+  css-class: piyasalar
+  cache: 10m
+  url: https://query1.finance.yahoo.com/v7/finance/spark
+  headers:
+    User-Agent: Mozilla/5.0
+  parameters:
+    symbols: "TRY=X,EURTRY=X,XU100.IS,^NDX,GC=F"
+    range: 1mo
+    interval: 1d
+  template: |
+    {{ define "degisim" }}<span class="p-degisim {{ if gt . 0.004 }}color-positive{{ else if lt . -0.004 }}color-negative{{ end }}">{{ if gt . 0.004 }}▲ {{ else if lt . -0.004 }}▼ {{ end }}%{{ printf "%.2f" . | replaceAll "-" "" | replaceAll "." "," }}</span>{{ end }}
+
+    {{ define "sayi" }}{{ printf "%.2f" . | replaceAll "." "," | replaceMatches `(\d)(\d{3}),` "$1.$2," }}{{ end }}
+
+    {{ define "cizgi" }}
+      {{ $min := 0.0 }}{{ $max := 0.0 }}{{ $n := 0 }}
+      {{ range .Array "response.0.indicators.quote.0.close" }}
+        {{ $v := .Float "" }}
+        {{ if gt $v 0.0 }}
+          {{ if or (eq $n 0) (lt $v $min) }}{{ $min = $v }}{{ end }}
+          {{ if or (eq $n 0) (gt $v $max) }}{{ $max = $v }}{{ end }}
+          {{ $n = add $n 1 }}
+        {{ end }}
+      {{ end }}
+      {{ if and (gt $n 1) (gt $max $min) }}
+        {{ $adim := div 100.0 (sub $n 1) }}{{ $aralik := sub $max $min }}{{ $i := 0 }}
+        <svg class="p-cizgi" viewBox="0 -2 100 34" preserveAspectRatio="none" aria-hidden="true"><polyline points="{{ range .Array "response.0.indicators.quote.0.close" }}{{ $v := .Float "" }}{{ if gt $v 0.0 }}{{ printf "%.1f,%.1f " (mul $adim $i) (sub 30.0 (mul 30.0 (div (sub $v $min) $aralik))) }}{{ $i = add $i 1 }}{{ end }}{{ end }}" vector-effect="non-scaling-stroke"/></svg>
+      {{ else }}<span></span>{{ end }}
+    {{ end }}
+
+    {{ define "yahoo" }}
+      {{ $m := "response.0.meta." }}
+      {{ $fiyat := .Float (concat $m "regularMarketPrice") }}
+      {{ $yuzde := .Float (concat $m "regularMarketChangePercent") }}
+      {{/* Yahoo'nun çapraz kurlardaki günlük yüzdesi hatalı; dövizde önceki kapanıştan hesaplanır. */}}
+      {{ if eq (.String "symbol") "TRY=X" "EURTRY=X" }}
+        {{ $k := .Array "response.0.indicators.quote.0.close" }}
+        {{ if ge (len $k) 2 }}{{ $onceki := (index $k (sub (len $k) 2)).Float "" }}{{ if gt $onceki 0.0 }}{{ $yuzde = percentChange $fiyat $onceki }}{{ end }}{{ end }}
+      {{ end }}
+      {{ template "cizgi" . }}
+      <div class="p-deger"><span class="color-highlight">{{ template "sayi" $fiyat }}{{ if eq (.String "symbol") "TRY=X" "EURTRY=X" }} ₺{{ end }}</span>{{ template "degisim" $yuzde }}</div>
+    {{ end }}
+
+    {{ $satirlar := .JSON.Array "spark.result" }}
+    {{ $altin := newRequest "https://api.gramhane.com/v1/prices.json" | getResponse }}
+    {{ $ceyrek := $altin.JSON.Float "ziynet_ve_diger.Çeyrek (Yeni).satis" }}
+
+    {{ $ons := .JSON.Array "yok" }}{{ $kur := .JSON.Array "yok" }}
+    {{ range $satirlar }}
+      {{ if eq (.String "symbol") "GC=F" }}{{ $ons = .Array "response.0.indicators.quote.0.close" }}{{ end }}
+      {{ if eq (.String "symbol") "TRY=X" }}{{ $kur = .Array "response.0.indicators.quote.0.close" }}{{ end }}
+    {{ end }}
+    {{ $min := 0.0 }}{{ $max := 0.0 }}{{ $n := 0 }}
+    {{ range $i, $o := $ons }}{{ if lt $i (len $kur) }}
+      {{ $v := mul ($o.Float "") ((index $kur $i).Float "") }}
+      {{ if gt $v 0.0 }}
+        {{ if or (eq $n 0) (lt $v $min) }}{{ $min = $v }}{{ end }}
+        {{ if or (eq $n 0) (gt $v $max) }}{{ $max = $v }}{{ end }}
+        {{ $n = add $n 1 }}
+      {{ end }}
+    {{ end }}{{ end }}
+    {{ $altinCizgi := "" }}
+    {{ if and (gt $n 1) (gt $max $min) }}
+      {{ $adim := div 100.0 (sub $n 1) }}{{ $aralik := sub $max $min }}{{ $j := 0 }}
+      {{ range $i, $o := $ons }}{{ if lt $i (len $kur) }}
+        {{ $v := mul ($o.Float "") ((index $kur $i).Float "") }}
+        {{ if gt $v 0.0 }}{{ $altinCizgi = concat $altinCizgi (printf "%.1f,%.1f " (mul $adim $j) (sub 30.0 (mul 30.0 (div (sub $v $min) $aralik)))) }}{{ $j = add $j 1 }}{{ end }}
+      {{ end }}{{ end }}
+    {{ end }}
+
+    {{ if eq (len $satirlar) 0 }}<p class="uyari">Döviz ve borsa verisi alınamadı.</p>{{ end }}
+    <ul class="p-liste">
+      {{ range $satirlar }}{{ if eq (.String "symbol") "TRY=X" }}<li><span class="p-isim">Dolar</span>{{ template "yahoo" . }}</li>{{ end }}{{ end }}
+      {{ range $satirlar }}{{ if eq (.String "symbol") "EURTRY=X" }}<li><span class="p-isim">Euro</span>{{ template "yahoo" . }}</li>{{ end }}{{ end }}
+      {{ if eq $altin.Response.StatusCode 200 }}
+        <li class="p-altin" title="Alış {{ template "sayi" ($altin.JSON.Float "kurlar.ALTIN.alis") }} ₺"><span class="p-isim">Gram altın</span>{{ if $altinCizgi }}<svg class="p-cizgi" viewBox="0 -2 100 34" preserveAspectRatio="none" aria-hidden="true"><polyline points="{{ $altinCizgi }}" vector-effect="non-scaling-stroke"/></svg>{{ else }}<span></span>{{ end }}<div class="p-deger"><span class="color-highlight">{{ template "sayi" ($altin.JSON.Float "kurlar.ALTIN.satis") }} ₺</span>{{ template "degisim" ($altin.JSON.Float "kurlar.ALTIN.yuzde") }}</div></li>
+        {{ if gt $ceyrek 0.0 }}
+        <li class="p-altin" title="Alış {{ template "sayi" ($altin.JSON.Float "ziynet_ve_diger.Çeyrek (Yeni).alis") }} ₺"><span class="p-isim">Çeyrek altın</span>{{ if $altinCizgi }}<svg class="p-cizgi" viewBox="0 -2 100 34" preserveAspectRatio="none" aria-hidden="true"><polyline points="{{ $altinCizgi }}" vector-effect="non-scaling-stroke"/></svg>{{ else }}<span></span>{{ end }}<div class="p-deger"><span class="color-highlight">{{ template "sayi" $ceyrek }} ₺</span>{{ template "degisim" ($altin.JSON.Float "ziynet_ve_diger.Çeyrek (Yeni).yuzde") }}</div></li>
+        {{ end }}
+      {{ else }}
+        <li><span class="p-isim">Altın</span><span></span><span class="uyari">Veri alınamadı</span></li>
+      {{ end }}
+      {{ range $satirlar }}{{ if eq (.String "symbol") "XU100.IS" }}<li><span class="p-isim">BIST 100</span>{{ template "yahoo" . }}</li>{{ end }}{{ end }}
+      {{ range $satirlar }}{{ if eq (.String "symbol") "^NDX" }}<li><span class="p-isim">Nasdaq 100</span>{{ template "yahoo" . }}</li>{{ end }}{{ end }}
+    </ul>

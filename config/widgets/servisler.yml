@@ -1,0 +1,22 @@
+# Durumu izlenen servisler. Kutuya tıklayınca servis açılır.
+- type: monitor
+  title: Servislerim
+  css-class: servisler
+  cache: 2m
+  sites:
+    - title: geekhan.com
+      url: https://geekhan.com
+      icon: mdi:web
+      timeout: 5s
+    - title: Ders Arşivi
+      url: https://ders.geekhan.com
+      icon: mdi:school
+      timeout: 5s
+    - title: Film, Dizi, Anime
+      url: https://movie.geekhan.com
+      icon: mdi:movie-open
+      timeout: 5s
+    - title: Özel Arşiv
+      url: https://x.geekhan.com
+      icon: mdi:folder-lock
+      timeout: 5s

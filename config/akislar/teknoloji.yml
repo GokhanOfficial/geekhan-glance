@@ -1,0 +1,15 @@
+# Teknoloji ve düşünce kaynakları. limit: tek kaynağın listeyi doldurmasını önler.
+- url: https://www.mserdark.com/feed
+  title: "M. Serdar Kuzuloğlu"
+  limit: 3
+- url: https://www.bilimkurgukulubu.com/feed/
+  title: "Bilimkurgu Kulübü"
+  limit: 2
+# Huzursuz Beyin: e-posta bülteni ve blog aynı adla, tek kaynak gibi görünür.
+# Bülten adresi gelen kutusunu açığa çıkardığı için .env dosyasında durur.
+- url: ${HUZURSUZ_BEYIN_URL}
+  title: "Huzursuz Beyin"
+  limit: 2
+- url: https://www.huzursuzbeyin.com/blog-feed.xml
+  title: "Huzursuz Beyin"
+  limit: 1

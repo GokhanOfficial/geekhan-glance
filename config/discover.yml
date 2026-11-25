@@ -1,0 +1,61 @@
+- name: Keşfet
+  slug: kesfet
+  width: wide
+  columns:
+    - size: full
+      widgets:
+        - type: split-column
+          max-columns: 2
+          widgets:
+            - type: rss
+              title: Bilim ve tıp
+              css-class: okuma
+              style: detailed-list
+              cache: 6h
+              limit: 12
+              collapse-after: 12
+              feeds:
+                - $include: akislar/bilim.yml
+
+            - type: rss
+              title: Yazılım ve mühendislik
+              css-class: okuma
+              style: detailed-list
+              cache: 6h
+              limit: 18
+              collapse-after: 12
+              feeds:
+                - $include: akislar/yazilim.yml
+
+        - type: videos
+          title: Videolar
+          style: grid-cards
+          limit: 16
+          collapse-after-rows: 2
+          include-shorts: false
+          channels:
+            - UC1yTrnCty_0wAcD2mVCfw9A   # Aposto
+            - UCJ1XD2rEfmifXyOQflpZZgw   # Anlatan Adamlar
+            - UCpfg5f3R5uqQM6Q2dI2KU2A   # Portal
+
+    - size: small
+      widgets:
+        - type: rss
+          title: Teknoloji ve düşünce
+          css-class: okuma
+          style: detailed-list
+          cache: 12h
+          limit: 8
+          collapse-after: 5
+          feeds:
+            - $include: akislar/teknoloji.yml
+
+        - type: rss
+          title: Teknik ve bilim arşivi
+          css-class: okuma
+          style: detailed-list
+          cache: 24h
+          limit: 4
+          collapse-after: 4
+          feeds:
+            - $include: akislar/arsiv.yml

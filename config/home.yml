@@ -1,0 +1,122 @@
+- name: Ana Sayfa
+  slug: home
+  width: wide
+  head-widgets:
+    - $include: widgets/gokyuzu.yml
+  columns:
+    - size: small
+      widgets:
+        - $include: widgets/piyasalar.yml
+
+        - type: calendar
+          title: Takvim
+          first-day-of-week: monday
+
+    - size: full
+      widgets:
+        - type: search
+          hide-header: true
+          search-engine: google
+          placeholder: "Web'de ara"
+          bangs:
+            - title: YouTube
+              shortcut: "!yt"
+              url: https://www.youtube.com/results?search_query={QUERY}
+            - title: GitHub
+              shortcut: "!gh"
+              url: https://github.com/search?q={QUERY}&type=repositories
+            - title: PubMed
+              shortcut: "!pm"
+              url: https://pubmed.ncbi.nlm.nih.gov/?term={QUERY}
+
+        - type: split-column
+          max-columns: 2
+          widgets:
+            - type: rss
+              title: Bilim ve tıp
+              css-class: okuma
+              style: detailed-list
+              cache: 6h
+              limit: 8
+              collapse-after: 5
+              feeds:
+                - $include: akislar/bilim.yml
+
+            - type: rss
+              title: Yazılım ve mühendislik
+              css-class: okuma
+              style: detailed-list
+              cache: 6h
+              limit: 10
+              collapse-after: 5
+              feeds:
+                - $include: akislar/yazilim.yml
+
+            - type: rss
+              title: Teknoloji ve düşünce
+              css-class: okuma
+              style: detailed-list
+              cache: 12h
+              limit: 8
+              collapse-after: 3
+              feeds:
+                - $include: akislar/teknoloji.yml
+
+            - type: rss
+              title: Teknik ve bilim arşivi
+              css-class: okuma
+              style: detailed-list
+              cache: 24h
+              limit: 4
+              collapse-after: 2
+              feeds:
+                - $include: akislar/arsiv.yml
+
+        - type: videos
+          title: Yeni videolar
+          style: horizontal-cards
+          limit: 8
+          include-shorts: false
+          channels:
+            - UC1yTrnCty_0wAcD2mVCfw9A   # Aposto
+            - UCJ1XD2rEfmifXyOQflpZZgw   # Anlatan Adamlar
+            - UCpfg5f3R5uqQM6Q2dI2KU2A   # Portal
+
+    - size: small
+      widgets:
+        - $include: widgets/beszel.yml
+        - $include: widgets/servisler.yml
+
+        - type: bookmarks
+          title: Kısayollar
+          css-class: kisayollar
+          groups:
+            - hide-arrow: true
+              links:
+                - title: Vaultwarden
+                  url: https://pass.geekhan.com
+                  icon: mdi:shield-key
+                - title: DropFile
+                  url: https://tmp.geekhan.com
+                  icon: mdi:timer-sand
+                - title: E-posta
+                  url: https://mail.geekhan.com
+                  icon: mdi:email
+                - title: Cosmos
+                  url: https://panel.geekhan.com
+                  icon: mdi:view-dashboard
+                - title: Beszel
+                  url: https://beszel.geekhan.com
+                  icon: mdi:chart-line
+                - title: Tailscale
+                  url: https://login.tailscale.com/admin/machines
+                  icon: mdi:server-network
+                - title: Cloudflare
+                  url: https://one.dash.cloudflare.com/
+                  icon: mdi:cloud-outline
+                - title: GitHub
+                  url: https://github.com/GokhanOfficial
+                  icon: mdi:github
+                - title: PubMed
+                  url: https://pubmed.ncbi.nlm.nih.gov/
+                  icon: mdi:book-open-variant

@@ -1,0 +1,40 @@
+- name: Sunucular
+  slug: sunucular
+  width: wide
+  columns:
+    - size: full
+      widgets:
+        - $include: widgets/beszel.yml
+
+        - type: releases
+          title: Yeni sürümler
+          cache: 12h
+          collapse-after: 12
+          repositories:
+            - glanceapp/glance
+            - henrygd/beszel
+            - azukaar/Cosmos-Server
+            - dani-garcia/vaultwarden
+            - tailscale/tailscale
+            - docker/compose
+
+    - size: small
+      widgets:
+        - $include: widgets/servisler.yml
+
+        - type: bookmarks
+          title: Yönetim
+          groups:
+            - links:
+                - title: Beszel
+                  url: https://beszel.geekhan.com
+                  icon: mdi:chart-line
+                - title: Cosmos Cloud
+                  url: https://panel.geekhan.com
+                  icon: mdi:view-dashboard
+                - title: Tailscale
+                  url: https://login.tailscale.com/admin/machines
+                  icon: mdi:server-network
+                - title: Cloudflare
+                  url: https://one.dash.cloudflare.com/
+                  icon: mdi:cloud-outline

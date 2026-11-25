@@ -1,0 +1,69 @@
+# Beszel'e e-posta ve parolayla oturum açar, dönen token ile sistemleri okur.
+# Her yenilemede yeni token alındığı için token süresi dolma sorunu olmaz.
+# Gerekenler: BESZEL_URL, BESZEL_EMAIL, BESZEL_PASSWORD, BESZEL_SYSTEMS (Glance container ortamında).
+# BESZEL_SYSTEMS: virgülle ayrılmış sistem ID'leri. Boş bırakılırsa bütün sistemler görünür.
+- type: custom-api
+  title: Sunucular
+  title-url: https://beszel.geekhan.com
+  css-class: sunucular
+  cache: 3m
+  method: POST
+  url: "${BESZEL_URL}/api/collections/users/auth-with-password"
+  body-type: json
+  body:
+    identity: '${BESZEL_EMAIL}'
+    password: '${BESZEL_PASSWORD}'
+  template: |
+    {{ define "olcum" }}
+      {{ $v := . }}
+      <div class="s-cubuk {{ if ge $v 90.0 }}s-kritik{{ else if ge $v 75.0 }}s-dikkat{{ end }}"><i style="width: {{ printf "%.0f" $v }}%"></i></div>
+    {{ end }}
+
+    {{ $token := .JSON.String "token" }}
+    {{ if eq $token "" }}
+      <p class="uyari">Beszel oturumu açılamadı ({{ .Response.StatusCode }}). .env dosyasındaki BESZEL_EMAIL ve BESZEL_PASSWORD değerlerini kontrol et.</p>
+    {{ else }}
+      {{ $yanit := newRequest "${BESZEL_URL}/api/collections/systems/records"
+          | withHeader "Authorization" $token
+          | withParameter "perPage" "100"
+          | withParameter "sort" "name"
+          | withParameter "fields" "id,name,status,info"
+          | getResponse }}
+      {{ $sistemler := $yanit.JSON.Array "items" }}
+      {{ if ne $yanit.Response.StatusCode 200 }}
+        <p class="uyari">Beszel sistem listesini vermedi ({{ $yanit.Response.StatusCode }}).</p>
+      {{ else if eq (len $sistemler) 0 }}
+        <p class="uyari">Oturum açıldı ama bu hesaba atanmış sistem yok. Beszel'de sistemleri bu kullanıcıyla paylaş.</p>
+      {{ else }}
+        {{ $secili := "${BESZEL_SYSTEMS}" }}
+        {{ $sayi := 0 }}
+        <div class="s-liste">
+          {{ range $sistemler }}
+            {{ if and (ne $secili "") (eq (findMatch (concat `\b` (.String "id") `\b`) $secili) "") }}{{ continue }}{{ end }}
+            {{ $sayi = add $sayi 1 }}
+            {{ $durum := .String "status" }}
+            <a class="s-kart" href="https://beszel.geekhan.com" target="_blank" rel="noreferrer">
+              <div class="s-bas">
+                <span class="s-isim color-highlight">{{ .String "name" }}</span>
+                {{ if eq $durum "up" }}<span class="color-positive">Çalışıyor</span>
+                {{ else if eq $durum "paused" }}<span>Duraklatıldı</span>
+                {{ else if eq $durum "pending" }}<span>Bekleniyor</span>
+                {{ else }}<span class="color-negative">Ulaşılamıyor</span>{{ end }}
+              </div>
+              {{ if eq $durum "up" }}
+                {{ $islemci := .Float "info.cpu" }}{{ $bellek := .Float "info.mp" }}{{ $disk := .Float "info.dp" }}
+                <div class="s-olcumler">
+                  <span>İşlemci</span>{{ template "olcum" $islemci }}<b>%{{ printf "%.0f" $islemci }}</b>
+                  <span>Bellek</span>{{ template "olcum" $bellek }}<b>%{{ printf "%.0f" $bellek }}</b>
+                  <span>Disk</span>{{ template "olcum" $disk }}<b>%{{ printf "%.0f" $disk }}</b>
+                </div>
+                {{ $sure := .Float "info.u" }}
+                {{ if ge $sure 86400.0 }}<div class="s-sure">{{ toInt (div $sure 86400.0) }} gündür açık</div>
+                {{ else if gt $sure 0.0 }}<div class="s-sure">{{ toInt (div $sure 3600.0) }} saattir açık</div>{{ end }}
+              {{ end }}
+            </a>
+          {{ end }}
+        </div>
+        {{ if eq $sayi 0 }}<p class="uyari">BESZEL_SYSTEMS içindeki ID'lerin hiçbiri bu hesapta bulunamadı.</p>{{ end }}
+      {{ end }}
+    {{ end }}
