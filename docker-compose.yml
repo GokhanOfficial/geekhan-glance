@@ -12,3 +12,10 @@ services:
     #ports:
     #  - 88080:8080
     env_file: .env
+    networks:
+      - default
+      - traefik-proxy
+
+networks:
+  traefik-proxy:
+    external: true
