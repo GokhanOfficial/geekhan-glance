@@ -33,6 +33,9 @@
           limit: 16
           collapse-after-rows: 2
           include-shorts: false
+          # YouTube feed'i ara sıra 503 veriyor; uzun önbellek widget'ın son başarılı
+          # listeyi daha uzun süre tutmasını sağlar (varsayılan 1h).
+          cache: 2h
           channels:
             - UC1yTrnCty_0wAcD2mVCfw9A   # Aposto
             - UCJ1XD2rEfmifXyOQflpZZgw   # Anlatan Adamlar
