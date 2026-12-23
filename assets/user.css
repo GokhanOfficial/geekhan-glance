@@ -174,7 +174,13 @@ a.gecit-tus { display: inline-grid; place-items: center; }
 .p-deger > :first-child { font-weight: 600; }
 .p-degisim { font-size: var(--font-size-h5); }
 
-/* Servislerim ve kısayollar */
+/* Yemekhane */
+.y-yer { font-size: var(--font-size-base); font-weight: 600; color: var(--color-text-highlight); }
+.y-liste { list-style: none; margin-top: .4rem; }
+.y-ogunler { display: flex; flex-direction: column; gap: 1.6rem; }
+.y-kyk { order: 1; } /* Kaynakta KYK önce gelir, gün içinde hastane öncedir. */
+
+/* Sitelerim ve kısayollar */
 .servisler .dynamic-columns { display: block; }
 .servisler .dynamic-columns > .monitor-site { position: relative; margin: 0; padding: .8rem 0; border: 0; gap: 1.2rem; }
 .servisler .monitor-site-icon { width: 2rem; top: 0; }
@@ -264,6 +270,7 @@ a.gecit-tus { display: inline-grid; place-items: center; }
   }
   .gok-sol { grid-area: saat; } .gok-sag { grid-area: hava; } .gecit { grid-area: gecit; width: 100%; }
   .gok-saat { font-size: 4.8rem; }
+  .gok-cisim { top: calc(17rem + var(--y, 20%) * .35); }
   .gok-tarih { margin-top: .6rem; font-size: var(--font-size-base); }
   .gok-yaklasan { margin-top: .6rem; }
   .hava { gap: 0; text-align: right; }

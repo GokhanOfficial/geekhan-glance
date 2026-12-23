@@ -11,7 +11,8 @@
 | `config/widgets/sahne.yml` | Sivas göğü, geçit, saat ve hava durumu |
 | `config/widgets/kisisel.yml` | Kaldığın yer, son 14 gün, kotalar |
 | `config/widgets/piyasalar.yml` | Döviz, altın, borsa |
-| `config/widgets/servisler.yml` | Durumu izlenen servisler |
+| `config/widgets/servisler.yml` | Siteler ve durumları |
+| `config/widgets/yemekhane.yml` | Hastane ve KYK menüsü (SivasYemek) |
 | `config/akislar/*.yml` | RSS kaynakları (Keşfet sayfası) |
 | `config/widgets/beszel.yml` | Sunucu durumları |
 | `assets/user.css` | Görünüm |
@@ -32,7 +33,7 @@ cp .env.example .env   # sonra doldur
 docker compose up -d
 ```
 
-`.env` içindeki `BESZEL_` ve `HUZURSUZ_BEYIN_URL` değişkenlerinden biri tanımlı değilse Glance hiç açılmaz. `docker compose restart` yeni `.env` değerlerini okumaz; `docker compose up -d` gerekir.
+`.env` içindeki `BESZEL_`, `HUZURSUZ_BEYIN_URL` ve `_ADRES` değişkenlerinden biri tanımlı değilse Glance hiç açılmaz. `docker compose restart` yeni `.env` değerlerini okumaz; `docker compose up -d` gerekir.
 
 Widget'lar Glance 0.8 ve sonrasını gerektirir.
 

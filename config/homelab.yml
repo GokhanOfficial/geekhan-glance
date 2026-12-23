@@ -9,14 +9,21 @@
         - type: releases
           title: Yeni sürümler
           cache: 12h
+          limit: 12
           collapse-after: 12
           repositories:
             - glanceapp/glance
             - henrygd/beszel
-            - azukaar/Cosmos-Server
             - dani-garcia/vaultwarden
             - tailscale/tailscale
             - docker/compose
+            - traefik/traefik
+            - ory/kratos
+            - syncthing/syncthing
+            - n8n-io/n8n
+            - stalwartlabs/stalwart
+            - crowdsecurity/crowdsec
+            - pingdotgg/t3code
 
     - size: small
       widgets:
@@ -24,14 +31,28 @@
 
         - type: bookmarks
           title: Yönetim
+          css-class: kisayollar
           groups:
-            - links:
+            - hide-arrow: true
+              links:
+                - title: Traefik paneli
+                  url: https://panel.geekhan.com
+                  icon: mdi:routes
                 - title: Beszel
                   url: https://beszel.geekhan.com
                   icon: mdi:chart-line
-                - title: Cosmos Cloud
-                  url: https://panel.geekhan.com
-                  icon: mdi:view-dashboard
+                - title: Kotalar
+                  url: https://quota.geekhan.com
+                  icon: mdi:gauge
+                - title: WebSSH
+                  url: ${SSH_ADRES}
+                  icon: mdi:console
+                - title: n8n
+                  url: ${N8N_ADRES}
+                  icon: mdi:sitemap
+                - title: Syncthing
+                  url: ${SYNC_ADRES}
+                  icon: mdi:sync
                 - title: Tailscale
                   url: https://login.tailscale.com/admin/machines
                   icon: mdi:server-network

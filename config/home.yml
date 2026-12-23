@@ -8,9 +8,7 @@
       widgets:
         - $include: widgets/piyasalar.yml
 
-        - type: calendar
-          title: Takvim
-          first-day-of-week: monday
+        - $include: widgets/yemekhane.yml
 
     - size: full
       widgets:
@@ -42,30 +40,27 @@
           groups:
             - hide-arrow: true
               links:
-                - title: Vaultwarden
-                  url: https://pass.geekhan.com
-                  icon: mdi:shield-key
-                - title: DropFile
-                  url: https://tmp.geekhan.com
-                  icon: mdi:timer-sand
+                - title: T3 Code
+                  url: ${T3_ADRES}
+                  icon: mdi:console
                 - title: E-posta
                   url: https://mail.geekhan.com
                   icon: mdi:email
-                - title: Cosmos
-                  url: https://panel.geekhan.com
-                  icon: mdi:view-dashboard
-                - title: Beszel
-                  url: https://beszel.geekhan.com
-                  icon: mdi:chart-line
-                - title: Tailscale
-                  url: https://login.tailscale.com/admin/machines
-                  icon: mdi:server-network
-                - title: Cloudflare
-                  url: https://one.dash.cloudflare.com/
-                  icon: mdi:cloud-outline
+                - title: Vaultwarden
+                  url: https://pass.geekhan.com
+                  icon: mdi:shield-key
+                - title: Kitaplık
+                  url: ${KITAPLIK_ADRES}
+                  icon: mdi:bookshelf
                 - title: GitHub
                   url: https://github.com/GokhanOfficial
                   icon: mdi:github
+                - title: AnkiWeb
+                  url: https://ankiweb.net/decks
+                  icon: mdi:cards
                 - title: PubMed
                   url: https://pubmed.ncbi.nlm.nih.gov/
                   icon: mdi:book-open-variant
+                - title: ÖSYM AİS
+                  url: https://ais.osym.gov.tr/
+                  icon: mdi:certificate

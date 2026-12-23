@@ -1,22 +1,46 @@
-# Durumu izlenen servisler. Kutuya tıklayınca servis açılır.
+# Sitelerim ve durumları. Satıra tıklayınca site açılır.
 - type: monitor
-  title: Servislerim
+  title: Sitelerim
   css-class: servisler
   cache: 2m
   sites:
-    - title: geekhan.com
-      url: https://geekhan.com
-      icon: mdi:web
-      timeout: 5s
     - title: Ders Arşivi
       url: https://ders.geekhan.com
       icon: mdi:school
       timeout: 5s
-    - title: Film, Dizi, Anime
+    - title: "Film, Dizi, Anime"
       url: https://movie.geekhan.com
       icon: mdi:movie-open
       timeout: 5s
     - title: Özel Arşiv
       url: https://x.geekhan.com
       icon: mdi:folder-lock
+      timeout: 5s
+    - title: Oyunlarım
+      url: https://games.geekhan.com
+      icon: mdi:controller
+      timeout: 5s
+    - title: TelegramDrive
+      url: https://drive.geekhan.com
+      icon: mdi:cloud-upload
+      timeout: 5s
+    - title: DropFile
+      url: https://tmp.geekhan.com
+      icon: mdi:timer-sand
+      timeout: 5s
+    - title: Distilla
+      url: https://distilla.geekhan.com
+      icon: mdi:file-document-edit
+      timeout: 5s
+    - title: CaloriX
+      url: https://calorix.geekhan.com
+      icon: mdi:silverware-fork-knife
+      timeout: 5s
+    - title: UstaGPT
+      url: https://ustagpt.com.tr
+      icon: mdi:robot
+      timeout: 5s
+    - title: geekhan.com
+      url: https://geekhan.com
+      icon: mdi:web
       timeout: 5s
