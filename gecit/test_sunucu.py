@@ -19,7 +19,7 @@ class Sahte:
     """Kratos, GeekDers, GeekMovie ve kota panelini tek adreste taklit eder."""
 
     def __init__(self):
-        self.istekler, self.bozuk = [], set()
+        self.istekler, self.bozuk, self.kaydir = [], set(), 0
         dis = self
 
         class H(BaseHTTPRequestHandler):
@@ -60,8 +60,10 @@ class Sahte:
                 "recent_days": [{"date": bugun.date().isoformat(), "watch_seconds": 1800.4}, {"date": "2020-01-01", "watch_seconds": 99}]}
         if yol == "/api/user/continue-watching":
             return 200, {"items": [
-                {"media_id": "tmdb:tv:1", "season": 2, "episode": 3, "progress_percent": 40.5, "completed": False, "title": "Dizi"},
-                {"media_id": "tmdb:tv:2", "season": 1, "episode": 9, "completed": True, "next_season": 2, "next_episode": 1, "title": "Biten bölüm"}]}
+                {"media_id": "tmdb:serie:1", "media_type": "serie", "season": 2, "episode": 3, "progress_percent": 40.5, "completed": False, "title": "Dizi"},
+                {"media_id": "tmdb:anime:2", "media_type": "anime", "season": 1, "episode": 9, "completed": True, "next_season": 2, "next_episode": 1, "title": "Biten bölüm"},
+                {"media_id": "tmdb:movie:3", "media_type": "movie", "season": 0, "episode": 0, "duration_seconds": 7200, "position_seconds": 1800, "completed": False, "title": "Film"},
+                {"media_id": "tmdb:movie:4", "media_type": "movie", "season": 0, "episode": 0, "duration_seconds": 0, "position_seconds": 0, "completed": False, "title": "Süresiz"}][self.kaydir:]}
         if yol == "/api/user/lists/watched/items":
             return 200, {"items": [{"added_at": bugun.astimezone(timezone.utc).isoformat()}, {"added_at": "2020-01-01T00:00:00Z"}, {"added_at": None}]}
         if yol == "/api/providers":
@@ -168,9 +170,17 @@ class KaynakTesti(Temel):
 
     def test_izleme(self):
         v = self.iste("/gecit/api/izleme")[1]
-        self.assertEqual([(d["alt"], d["adres"]) for d in v["devam"]], [
-            ("2. sezon 3. bölüm", "https://movie.geekhan.com/media/tmdb%3Atv%3A1"), ("2. sezon 1. bölüm", "https://movie.geekhan.com/media/tmdb%3Atv%3A2")])
+        kok = "https://movie.geekhan.com/media/"
+        self.assertEqual([(d["tur"], d["alt"], d["adres"]) for d in v["devam"]], [
+            ("Dizi", "2. sezon 3. bölüm", kok + "tmdb:serie:1?type=serie&season=2&ep=3"),
+            ("Anime", "2. sezon 1. bölüm", kok + "tmdb:anime:2?type=anime&season=2&ep=1")])
         self.assertEqual(sum(g["deger"] for g in v["gunler"]), 1)
+
+    def test_film_baglantisi_bolumsuz_suresiz_filmde_kalan_yazilmaz(self):
+        self.sahte.kaydir = 2
+        self.assertEqual([(d["tur"], d["alt"], d["adres"]) for d in self.iste("/gecit/api/izleme")[1]["devam"]], [
+            ("Film", "1 sa 30 dk kaldı", "https://movie.geekhan.com/media/tmdb:movie:3?type=movie"),
+            ("Film", "", "https://movie.geekhan.com/media/tmdb:movie:4?type=movie")])
 
     def test_kota_hesap_adini_tasimaz_ve_bozuk_saglayici_digerini_bozmaz(self):
         durum, v, _ = self.iste("/gecit/api/kota")

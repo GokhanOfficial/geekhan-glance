@@ -244,13 +244,18 @@ class Kaynaklar:
         izlenen = self._site(kok + "/lists/watched/items", cerez)
         devam = []
         for d in suren.result().get("items") or []:
-            sezon, bolum = (d.get("next_season"), d.get("next_episode")) if d.get("completed") else (d.get("season"), d.get("episode"))
-            dizi = bool(sezon or bolum)
+            # GeekMovie'nin kendi "izlemeye devam et" bağlantısıyla aynı kurulur (progressHref):
+            # tür yazılmazsa site başlığı bulamaz.
+            sezon, bolum = d.get("season") or 0, d.get("episode") or 0
+            if d.get("completed") and d.get("next_season") and d.get("next_episode"):
+                sezon, bolum = d["next_season"], d["next_episode"]
+            soru = {"type": d["media_type"]} | ({"season": sezon, "ep": bolum} if sezon > 0 and bolum > 0 else {})
+            kalan = (d.get("duration_seconds") or 0) - (d.get("position_seconds") or 0)
             devam.append({
-                "tur": "Dizi" if dizi else "Film",
+                "tur": {"movie": "Film", "anime": "Anime"}.get(d["media_type"], "Dizi"),
                 "baslik": d.get("title") or "Adsız",
-                "alt": f"{sezon}. sezon {bolum}. bölüm" if dizi else kalan_sure((d.get("duration_seconds") or 0) - (d.get("position_seconds") or 0)),
-                "adres": f"{self.ayar.izleme_adres}/media/{quote(str(d['media_id']), safe='')}",
+                "alt": f"{sezon}. sezon {bolum}. bölüm" if "ep" in soru else kalan_sure(kalan) if kalan > 0 else "",
+                "adres": f"{self.ayar.izleme_adres}/media/{quote(str(d['media_id']), safe=':')}?{urlencode(soru)}",
                 "oran": 0 if d.get("completed") else d.get("progress_percent") or 0,
             })
         sayilar = {}
