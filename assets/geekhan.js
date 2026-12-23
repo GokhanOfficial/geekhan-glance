@@ -52,16 +52,34 @@
     yaz("[data-saat]", yazi);
     yaz("[data-tarih]", new Intl.DateTimeFormat("tr-TR", { timeZone: TZ, day: "numeric", month: "long", weekday: "long" }).format(new Date()));
 
-    const dogus = dakika(s.dataset.dogus) ?? 420, batis = dakika(s.dataset.batis) ?? 1080;
+    // Hava ayrı widget'tır: gelmezse sahne varsayılan saatlerle çalışır, gelirse yerine taşınır.
+    const hava = document.querySelector(".hava"), yer = s.querySelector("[data-hava-yeri]");
+    if (hava && yer && hava.parentElement !== yer) {
+      const eski = hava.closest(".widget");
+      yer.replaceChildren(hava);
+      eski?.remove();
+    }
+    if (hava) s.dataset.hava = hava.dataset.hava;
+    const dogus = dakika(hava?.dataset.dogus) ?? 420, batis = dakika(hava?.dataset.batis) ?? 1080;
     const gunduz = dk >= dogus && dk <= batis;
     s.dataset.faz = Math.abs(dk - dogus) < 45 ? "safak" : Math.abs(dk - batis) < 45 ? "aksam" : gunduz ? "gunduz" : "gece";
     // Güneş ya da ay, doğuştan batışa kadar bir yay çizer.
     const gece = 1440 - (batis - dogus);
     const p = gunduz ? (dk - dogus) / (batis - dogus) : ((dk - batis + 1440) % 1440) / gece;
-    s.style.setProperty("--x", (32 + 34 * p).toFixed(1) + "%");
-    s.style.setProperty("--y", (62 - 50 * Math.sin(Math.PI * p)).toFixed(1) + "%");
+    s.style.setProperty("--x", (14 + 72 * p).toFixed(1) + "%");
+    s.style.setProperty("--y", (46 - 38 * Math.sin(Math.PI * p)).toFixed(1) + "%");
     s.dataset.cisim = gunduz ? "gunes" : "ay";
+    // Geçidin metali aynı güneşten ışık alır.
+    s.querySelector("[data-gecit-yeri]")?.gecit?.ortam(s.dataset.faz, 1.5 * (p - .5), .25 + .55 * Math.sin(Math.PI * p));
   }
+
+  // Glance içeriği sayfadan sonra yükler: seçiciye uyan her öğe için kur() bir kez çalışır.
+  const kurallar = [], kurulan = new WeakSet();
+  function kur() {
+    for (const [secici, is] of kurallar)
+      for (const e of document.querySelectorAll(secici)) if (!kurulan.has(e)) { kurulan.add(e); is(e); }
+  }
+  window.geekhan = { gok, her(secici, is) { kurallar.push([secici, is]); kur(); } };
 
   // Yüklenemeyen yazı görsellerini ve görsel yerine verilen site logolarını gizler.
   function gorsel(img) {
@@ -82,10 +100,10 @@
         if (k.type === "characterData") cevir(k.target);
         for (const d of k.addedNodes) {
           tara(d);
-          if (d.nodeType === 1 && (d.matches(".gok") || d.querySelector(".gok"))) yeniIcerik = true;
+          if (d.nodeType === 1) yeniIcerik = true;
         }
       }
-      if (yeniIcerik) gok();
+      if (yeniIcerik) { kur(); gok(); }
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
     setInterval(gok, 5000);
   }

@@ -1,0 +1,12 @@
+[Unit]
+Description=Geçit ile Anki arasındaki köprü
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/gecit-kopru.env
+ExecStart=/usr/bin/python3 -IB %h/.local/lib/gecit/kopru.py
+Restart=on-failure
+RestartSec=5min
+TimeoutStartSec=15min
+NoNewPrivileges=yes

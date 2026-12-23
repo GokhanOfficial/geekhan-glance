@@ -1,0 +1,40 @@
+# traefik/dynamic/home.yml olarak kurulur. Bütün sayfa Kratos oturumu ister ve yalnız
+# GECIT_SAHIP girer. API kendi denetimini yapar: tarayıcıya yönlendirme yerine 401 döner.
+http:
+  middlewares:
+    gecit-dogrula:
+      forwardAuth:
+        address: "http://gecit:8080/gecit/dogrula"
+
+  routers:
+    home-glance:
+      entryPoints:
+        - websecure
+      rule: "Host(`home.geekhan.com`)"
+      middlewares:
+        - gecit-dogrula
+      service: home-glance
+      priority: 100
+      tls: &tls
+        certResolver: cloudflare
+        domains:
+          - main: "geekhan.com"
+            sans:
+              - "*.geekhan.com"
+    home-gecit:
+      entryPoints:
+        - websecure
+      rule: "Host(`home.geekhan.com`) && PathPrefix(`/gecit/api/`)"
+      service: home-gecit
+      priority: 110
+      tls: *tls
+
+  services:
+    home-glance:
+      loadBalancer:
+        servers:
+          - url: "http://glance:8080"
+    home-gecit:
+      loadBalancer:
+        servers:
+          - url: "http://gecit:8080"

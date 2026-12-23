@@ -8,13 +8,18 @@
 |---|---|
 | `config/glance.yml` | Tema, fontlar, sayfa listesi |
 | `config/home.yml`, `discover.yml`, `homelab.yml` | Sayfalar |
-| `config/widgets/gokyuzu.yml` | Saat, tarih ve Sivas hava durumu |
+| `config/widgets/sahne.yml` | Sivas göğü, geçit, saat ve hava durumu |
+| `config/widgets/kisisel.yml` | Kaldığın yer, son 14 gün, kotalar |
 | `config/widgets/piyasalar.yml` | Döviz, altın, borsa |
 | `config/widgets/servisler.yml` | Durumu izlenen servisler |
-| `config/akislar/*.yml` | RSS kaynakları (Ana Sayfa ve Keşfet ortak kullanır) |
+| `config/akislar/*.yml` | RSS kaynakları (Keşfet sayfası) |
 | `config/widgets/beszel.yml` | Sunucu durumları |
 | `assets/user.css` | Görünüm |
 | `assets/geekhan.js` | Glance'ın sabit İngilizce metinlerinin çevirisi, saat, gökyüzü |
+| `assets/gecit.js`, `gecit-cizim.js`, `panel.js` | Geçidin kart akışı, WebGL çizimi ve kişisel paneller |
+| `assets/takimyildizlar.js` | Halkadaki semboller; `araclar/takimyildizlar.py` üretir |
+| `gecit/sunucu.py` | Kişisel veri servisi ve giriş denetimi |
+| `gecit/kopru.py` | Anki ile geçit arasındaki köprü |
 | `guncelle.sh` | Repodan güncelleme ve yeniden başlatma (cron için) |
 | `.env` | Gizli değerler; repoda yok, örneği `.env.example` |
 
@@ -27,13 +32,13 @@ cp .env.example .env   # sonra doldur
 docker compose up -d
 ```
 
-`.env` içindeki beş değişkenden biri tanımlı değilse Glance hiç açılmaz. `docker compose restart` yeni `.env` değerlerini okumaz; `docker compose up -d` gerekir.
+`.env` içindeki `BESZEL_` ve `HUZURSUZ_BEYIN_URL` değişkenlerinden biri tanımlı değilse Glance hiç açılmaz. `docker compose restart` yeni `.env` değerlerini okumaz; `docker compose up -d` gerekir.
 
 Widget'lar Glance 0.8 ve sonrasını gerektirir.
 
 ## Otomatik güncelleme
 
-`guncelle.sh` repodaki son hâli çeker. `config`, `assets`, `.env` veya `docker-compose.yml` değiştiyse ayarı doğrular ve Glance'ı yeniden başlatır. Ayar hatalıysa çalışan Glance'a dokunmaz.
+`guncelle.sh` repodaki son hâli çeker. `config`, `assets`, `gecit`, `.env` veya `docker-compose.yml` değiştiyse ayarı doğrular ve servisleri yeniden başlatır. Ayar hatalıysa çalışan Glance'a dokunmaz.
 
 `crontab -e` ile ekle (yolu kendine göre düzelt):
 
@@ -45,6 +50,38 @@ Widget'lar Glance 0.8 ve sonrasını gerektirir.
 İlk satır değişiklikleri 15 dakikada bir uygular, ikincisi her gece koşulsuz yeniden başlatır. Crontab, klasörün sahibi olan ve `docker` komutunu çalıştırabilen kullanıcıya ait olmalı.
 
 Sunucuda yalnızca `.env` dosyasını düzenle; öteki dosyaları elle değiştirirsen `git pull` çakışabilir.
+
+## Geçit
+
+Ana sayfadaki geçit Anki kartı sorar. Her cevap bir kilidi kapatır, yedincisi geçidi açar ve yarım kalan derse götürür. Sayılan şey cevaptır, doğru cevap değil. Gün 04.00'te döner.
+
+```
+tarayıcı ── Traefik ──┬─ sayfa ──────── gecit/dogrula ── glance
+                      └─ /gecit/api/ ── gecit ──┬─ Kratos: bu oturum sahibin mi?
+                                                ├─ GeekDers, GeekMovie: sahibin çereziyle
+                                                ├─ kota paneli
+                                                └─ kartlar.json, cevaplar.json
+                                                        │ Syncthing
+                                                   kopru.py ── Anki ── AnkiWeb
+```
+
+- Servis parola, anahtar veya yönetici hesabı tutmaz. Sayfayı açan tarayıcının Kratos oturumunu kullanır, yalnız `GECIT_SAHIP` kimliğini kabul eder. Kratos cevap vermezse kimse giremez.
+- AnkiConnect'in şifresi yoktur ve deste silebilir, bu yüzden ağa açılmaz. Köprü Anki'nin yanında çalışır, iki taraf yalnız iki dosya üzerinden konuşur. Her dosyayı tek taraf yazar.
+- Kart arada telefonda çalışıldıysa cevap uygulanmaz. AnkiWeb tam eşitleme isterse köprü durur ve cevapları bekletir.
+
+Kurulum:
+
+1. `.env` içine `GECIT_SAHIP`, `GECIT_KOTA`, `GECIT_VERI` yaz. `GECIT_VERI` klasörünü önceden aç ve 1500 kullanıcısına ver.
+2. Kratos'ta `selfservice.allowed_return_urls` listesine sayfanın adresini ekle.
+3. `docker compose up -d`, sonra `gecit/traefik-home.yml` dosyasını Traefik'in dinamik klasörüne kopyala.
+4. Anki'nin çalıştığı makinede `gecit/kopru-kur.sh` çalıştır.
+
+Testler:
+
+```bash
+python3 -m unittest discover -s gecit -p test_sunucu.py
+KOPRU_TEST_ANKI=http://127.0.0.1:18765/api python3 gecit/test_kopru.py   # boş bir koleksiyon ister
+```
 
 ## Beszel
 
@@ -59,4 +96,4 @@ Beszel sürümün parola ile girişi kapatıyorsa (`DISABLE_PASSWORD_AUTH`) widg
 - Hava: Open-Meteo.
 - Fontlar: Google Fonts (geekhan.com ile aynı aile).
 
-`geekhan.js` değişirse `glance.yml` içindeki `?v=` sayısını artır, yoksa tarayıcı eskisini gösterebilir.
+`assets` içindeki bir `.js` dosyası değişirse `glance.yml` içindeki `?v=` sayısını artır, yoksa tarayıcı eskisini gösterebilir.

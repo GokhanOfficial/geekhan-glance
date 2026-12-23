@@ -1,0 +1,25 @@
+# Kişisel paneller boş gelir; assets/panel.js veriyi tarayıcının oturumuyla /gecit/api altından ister.
+# Glance html widget'ını sarmalamaz ve başlık çizmez: kutu ve başlık elle yazılı.
+- type: split-column
+  max-columns: 2
+  widgets:
+    - type: html
+      source: |
+        <section class="widget">
+          <div class="widget-header"><h2>Kaldığın yer</h2></div>
+          <div data-panel="devam"></div>
+        </section>
+
+    - type: html
+      source: |
+        <section class="widget">
+          <div class="widget-header"><h2>Son 14 gün</h2></div>
+          <div data-panel="sayilar"></div>
+        </section>
+
+- type: html
+  source: |
+    <section class="widget">
+      <div class="widget-header"><h2><a href="https://quota.geekhan.com">Kotalar</a></h2></div>
+      <div class="k-kotalar" data-panel="kota"></div>
+    </section>

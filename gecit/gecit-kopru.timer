@@ -1,0 +1,9 @@
+[Unit]
+Description=Sıradaki kartları düzenli tazeler (telefonda çalışılanlar da görünsün)
+
+[Timer]
+OnStartupSec=2min
+OnUnitInactiveSec=30min
+
+[Install]
+WantedBy=timers.target

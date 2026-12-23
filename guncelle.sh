@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Repodaki son hâli çeker. config, assets, .env veya docker-compose.yml değiştiyse
-# ayarı doğrular ve Glance'ı yeniden başlatır. Değişiklik yoksa sessizce çıkar.
+# Repodaki son hâli çeker. config, assets, gecit, .env veya docker-compose.yml değiştiyse
+# ayarı doğrular ve Glance ile geçit servisini yeniden başlatır. Değişiklik yoksa sessizce çıkar.
 #
 #   ./guncelle.sh           yalnızca değişiklik varsa yeniden başlatır
 #   ./guncelle.sh --zorla   değişiklik olmasa da yeniden başlatır
@@ -17,9 +17,9 @@ export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:${PATH
 export GIT_TERMINAL_PROMPT=0
 
 yaz() { printf '%s  %s\n' "$(date '+%F %T')" "$*"; }
-konteyner() { docker compose ps -a -q "$SERVIS"; }
+konteyner() { docker compose ps -a -q | LC_ALL=C sort; }
 parmak_izi() {
-  find config assets docker-compose.yml .env -type f -print0 |
+  find config assets gecit docker-compose.yml .env -type f -print0 |
     LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1
 }
 
@@ -59,12 +59,12 @@ main() {
   # up, .env veya docker-compose.yml değiştiyse container'ı yeniden oluşturur.
   # Oluşturmadıysa restart yeter.
   once=$(konteyner)
-  if ! cikti=$(docker compose up -d "$SERVIS" 2>&1); then
+  if ! cikti=$(docker compose up -d 2>&1); then
     yaz "HATA: docker compose up başarısız: $cikti"
     return 1
   fi
   sonra=$(konteyner)
-  if [[ $once == "$sonra" ]] && ! cikti=$(docker compose restart "$SERVIS" 2>&1); then
+  if [[ $once == "$sonra" ]] && ! cikti=$(docker compose restart 2>&1); then
     yaz "HATA: docker compose restart başarısız: $cikti"
     return 1
   fi

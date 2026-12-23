@@ -1,0 +1,9 @@
+[Unit]
+Description=Geçitten cevap gelince köprüyü çalıştırır
+
+[Path]
+# KOPRU_VERI ile aynı klasör; kopru-kur.sh doldurur.
+PathChanged=@VERI@/cevaplar.json
+
+[Install]
+WantedBy=default.target
