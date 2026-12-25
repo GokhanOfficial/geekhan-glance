@@ -63,7 +63,8 @@ class Sahte:
                 {"media_id": "tmdb:serie:1", "media_type": "serie", "season": 2, "episode": 3, "progress_percent": 40.5, "completed": False, "title": "Dizi"},
                 {"media_id": "tmdb:anime:2", "media_type": "anime", "season": 1, "episode": 9, "completed": True, "next_season": 2, "next_episode": 1, "title": "Biten bölüm"},
                 {"media_id": "tmdb:movie:3", "media_type": "movie", "season": 0, "episode": 0, "duration_seconds": 7200, "position_seconds": 1800, "completed": False, "title": "Film"},
-                {"media_id": "tmdb:movie:4", "media_type": "movie", "season": 0, "episode": 0, "duration_seconds": 0, "position_seconds": 0, "completed": False, "title": "Süresiz"}][self.kaydir:]}
+                {"media_id": "tmdb:movie:4", "media_type": "movie", "season": 0, "episode": 0, "duration_seconds": 0, "position_seconds": 0, "completed": False, "title": "Süresiz"},
+                {"media_id": "tmdb:serie:5", "media_type": "serie", "season": 0, "episode": 2, "progress_percent": 10, "completed": False, "title": "Özel bölüm"}][self.kaydir:]}
         if yol == "/api/user/lists/watched/items":
             return 200, {"items": [{"added_at": bugun.astimezone(timezone.utc).isoformat()}, {"added_at": "2020-01-01T00:00:00Z"}, {"added_at": None}]}
         if yol == "/api/providers":
@@ -175,6 +176,11 @@ class KaynakTesti(Temel):
             ("Dizi", "2. sezon 3. bölüm", kok + "tmdb:serie:1?type=serie&season=2&ep=3"),
             ("Anime", "2. sezon 1. bölüm", kok + "tmdb:anime:2?type=anime&season=2&ep=1")])
         self.assertEqual(sum(g["deger"] for g in v["gunler"]), 1)
+
+    def test_ozel_bolumun_baglantisi_bolumu_tasir(self):
+        self.sahte.kaydir = 4
+        d = self.iste("/gecit/api/izleme")[1]["devam"][0]
+        self.assertEqual((d["alt"], d["adres"]), ("Özel bölüm 2", "https://movie.geekhan.com/media/tmdb:serie:5?type=serie&season=0&ep=2"))
 
     def test_film_baglantisi_bolumsuz_suresiz_filmde_kalan_yazilmaz(self):
         self.sahte.kaydir = 2

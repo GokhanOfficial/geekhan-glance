@@ -249,12 +249,12 @@ class Kaynaklar:
             sezon, bolum = d.get("season") or 0, d.get("episode") or 0
             if d.get("completed") and d.get("next_season") and d.get("next_episode"):
                 sezon, bolum = d["next_season"], d["next_episode"]
-            soru = {"type": d["media_type"]} | ({"season": sezon, "ep": bolum} if sezon > 0 and bolum > 0 else {})
+            soru = {"type": d["media_type"]} | ({"season": sezon, "ep": bolum} if bolum > 0 else {})  # sezon 0: özel bölümler
             kalan = (d.get("duration_seconds") or 0) - (d.get("position_seconds") or 0)
             devam.append({
                 "tur": {"movie": "Film", "anime": "Anime"}.get(d["media_type"], "Dizi"),
                 "baslik": d.get("title") or "Adsız",
-                "alt": f"{sezon}. sezon {bolum}. bölüm" if "ep" in soru else kalan_sure(kalan) if kalan > 0 else "",
+                "alt": (f"{sezon}. sezon {bolum}. bölüm" if sezon else f"Özel bölüm {bolum}") if "ep" in soru else kalan_sure(kalan) if kalan > 0 else "",
                 "adres": f"{self.ayar.izleme_adres}/media/{quote(str(d['media_id']), safe=':')}?{urlencode(soru)}",
                 "oran": 0 if d.get("completed") else d.get("progress_percent") or 0,
             })
