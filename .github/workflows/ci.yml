@@ -1,0 +1,32 @@
+name: Denetim
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  denetim:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Testler ve doğrulama docker-compose.yml'de sabitlenen imajlarla koşar.
+      - name: Örnek ayarı hazırla
+        run: |
+          cp .env.example .env
+          docker network create traefik-proxy
+
+      - name: Geçit testleri
+        run: >-
+          docker compose run --rm --no-deps -T -v /tmp -w /app gecit
+          python3 -B -m unittest discover -v -p 'test_*.py'
+
+      - name: Glance ayarını doğrula
+        run: docker compose run --rm --no-deps -T glance config:validate

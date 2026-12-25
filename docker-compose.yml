@@ -1,7 +1,8 @@
 services:
   glance:
     container_name: glance
-    image: glanceapp/glance
+    # Sürüm ve özet birlikte sabit; güncellemeyi Dependabot önerir (README, "Sürüm güncelleme").
+    image: glanceapp/glance:v0.8.8@sha256:4d7445bc7971836858ffddee5d7501f1efbabb6e694a45b1dde1a789bb1943bb
     restart: unless-stopped
     volumes:
       - ./config:/app/config
@@ -19,7 +20,7 @@ services:
   # Kişisel veri servisi (gecit/sunucu.py). Parola tutmaz, sahibin kendi oturumuyla okur.
   gecit:
     container_name: gecit
-    image: python:3.14-slim
+    image: python:3.14.11-slim-trixie@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0
     restart: unless-stopped
     command: ["python3", "-IBu", "/app/sunucu.py"]
     init: true
