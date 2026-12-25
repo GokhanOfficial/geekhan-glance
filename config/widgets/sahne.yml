@@ -4,7 +4,7 @@
     <section class="gok" data-faz="gece">
       <div class="gok-cisim" aria-hidden="true"></div>
       <svg class="gok-ufuk" viewBox="0 0 1600 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-        <path class="gok-dag" d="M0 150V92l130-28 110 22 160-46 120 34 150-20 140 26 170-44 150 30 130-24 160 34 180-30v104z"/>
+        <path class="gok-dag" d="M0 140V92l130-28 110 22 160-46 120 34 150-20 140 26 170-44 150 30 130-24 160 34 180-30v94z"/>
         <path class="gok-sehir" d="M0 150v-20c180-14 330-10 520-8h196v-14h12V40l3-6V22l3-8 3 8v12l3 6v68h10V66h14V56h52v10h14v42h10V40l3-6V22l3-8 3 8v12l3 6v68h12v14h196c200-4 340-2 540 8v20z"/>
         <path class="gok-kapi" d="M776 122V92q0-12 14-20 14 8 14 20v30z"/>
       </svg>

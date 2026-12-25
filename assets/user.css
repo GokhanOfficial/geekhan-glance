@@ -44,7 +44,7 @@ body { font-size: var(--font-size-base); font-variant-numeric: tabular-nums; lin
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 3rem;
   padding: 3rem 3.4rem 1.6rem;
   border-radius: 14px 14px 0 0;
-  background: linear-gradient(var(--ust), var(--alt)) top / 100% calc(100% - var(--zemin) + 1px) no-repeat, var(--color-background);
+  background: linear-gradient(var(--ust), var(--alt)) top / 100% calc(100% - var(--zemin) - 2px) no-repeat, var(--color-background);
   color: #fff;
 }
 .gok[data-faz="safak"]  { --ust: #27345f; --alt: #d98a78; --dag: #6b4f6c; --cisim: #ffe0b0; }
