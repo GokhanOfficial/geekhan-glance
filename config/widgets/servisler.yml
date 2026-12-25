@@ -4,6 +4,12 @@
   css-class: servisler
   cache: 2m
   sites:
+    # Sayfanın kendisi giriş servisine bağlı. /healthz, Kratos ya da Hydra düşünce 503 döner.
+    - title: Giriş
+      url: https://auth.geekhan.com
+      check-url: https://auth.geekhan.com/healthz
+      icon: mdi:login
+      timeout: 5s
     - title: Ders Arşivi
       url: https://ders.geekhan.com
       icon: mdi:school
