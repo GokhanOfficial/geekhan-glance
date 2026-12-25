@@ -8,7 +8,7 @@ document:
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap">
     <script>document.documentElement.lang = "tr"</script>
-    <script src="/assets/geekhan.js?v=3" defer></script>
+    <script src="/assets/geekhan.js?v=4" defer></script>
     <script src="/assets/takimyildizlar.js?v=1" defer></script>
     <script src="/assets/gecit-cizim.js?v=1" defer></script>
     <script src="/assets/gecit.js?v=1" defer></script>
