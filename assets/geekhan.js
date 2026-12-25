@@ -66,8 +66,8 @@
     // Güneş ya da ay, doğuştan batışa kadar bir yay çizer.
     const gece = 1440 - (batis - dogus);
     const p = gunduz ? (dk - dogus) / (batis - dogus) : ((dk - batis + 1440) % 1440) / gece;
-    s.style.setProperty("--x", (14 + 72 * p).toFixed(1) + "%");
-    s.style.setProperty("--y", (46 - 38 * Math.sin(Math.PI * p)).toFixed(1) + "%");
+    s.style.setProperty("--x", (-Math.cos(Math.PI * p)).toFixed(3));
+    s.style.setProperty("--y", Math.sin(Math.PI * p).toFixed(3));
     s.dataset.cisim = gunduz ? "gunes" : "ay";
     // Geçidin metali aynı güneşten ışık alır.
     s.querySelector("[data-gecit-yeri]")?.gecit?.ortam(s.dataset.faz, 1.5 * (p - .5), .25 + .55 * Math.sin(Math.PI * p));

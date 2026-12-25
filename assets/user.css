@@ -44,11 +44,11 @@ body { font-size: var(--font-size-base); font-variant-numeric: tabular-nums; lin
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 3rem;
   padding: 3rem 3.4rem 1.6rem;
   border-radius: 14px 14px 0 0;
-  background: linear-gradient(var(--ust), var(--alt)) top / 100% calc(100% - var(--zemin) + 1px) no-repeat, var(--color-background);
+  background: linear-gradient(var(--ust), var(--alt)) top / 100% calc(100% - var(--zemin) - 2px) no-repeat, var(--color-background);
   color: #fff;
 }
 .gok[data-faz="safak"]  { --ust: #27345f; --alt: #d98a78; --dag: #6b4f6c; --cisim: #ffe0b0; }
-.gok[data-faz="gunduz"] { --ust: #1f5aa6; --alt: #6ba3d6; --dag: #3f72a6; --cisim: #fff3c9; }
+.gok[data-faz="gunduz"] { --ust: #1f5aa6; --alt: #639bd0; --dag: #3f72a6; --cisim: #fff3c9; }
 .gok[data-faz="aksam"]  { --ust: #2a2558; --alt: #d9744f; --dag: #6a3d58; --cisim: #ffc98a; }
 .gok::before { content: ""; position: absolute; inset: 0 0 var(--zemin); z-index: -2; background: #5d6675; opacity: 0; }
 .gok[data-hava="kapali"]::before { opacity: .28; }
@@ -59,8 +59,11 @@ body { font-size: var(--font-size-base); font-variant-numeric: tabular-nums; lin
   background-image: radial-gradient(#fff 1.4px, transparent 2px), radial-gradient(rgba(255,255,255,.7) 1px, transparent 1.6px);
   background-size: 74px 88px, 46px 58px; background-position: 0 0, 22px 31px; opacity: .55;
 }
+/* Yay geçidin açıklığında kalır: halkanın üstünde ve yanlarında gökyüzü yok. --x -1 (doğuş) ile 1 (batış), --y 0 ile 1 arasıdır. */
 .gok-cisim {
-  position: absolute; z-index: -3; left: var(--x, 50%); top: var(--y, 20%);
+  position: absolute; z-index: -3; translate: -50% 50%;
+  left: calc(50% + var(--x, 0) * var(--cap) * .26);
+  bottom: calc(var(--zemin) + var(--cap) * (.22 + .36 * var(--y, 1)));
   width: 5.2rem; aspect-ratio: 1; border-radius: 50%;
   background: var(--cisim); box-shadow: 0 0 60px 14px color-mix(in srgb, var(--cisim) 38%, transparent);
 }
@@ -87,7 +90,7 @@ body { font-size: var(--font-size-base); font-variant-numeric: tabular-nums; lin
 .hava-gunler { display: flex; gap: 2.6rem; list-style: none; }
 .hava-gunler li { display: grid; gap: .2rem; font-size: var(--font-size-h5); }
 .hava-gunler b { font-size: var(--font-size-base); font-weight: 600; }
-.hava-gunler i { font-style: normal; font-weight: 400; opacity: .75; }
+.hava-gunler i { font-style: normal; font-weight: 400; opacity: .9; }
 
 /* Geçit */
 .gecit { --kehribar: #ffa24a; position: relative; width: var(--cap); }
@@ -118,7 +121,7 @@ body { font-size: var(--font-size-base); font-variant-numeric: tabular-nums; lin
 @keyframes gecit-gel { from { opacity: 0; transform: scale(.94); } }
 
 .gecit-hedef { display: grid; justify-items: center; gap: 1.4rem; width: 100%; color: #fff; animation: gecit-gel .6s .1s both; }
-.gecit-hedef strong { font-family: var(--serif); font-size: var(--yazi-buyuk); font-weight: 400; line-height: 1.1; text-wrap: balance; text-shadow: 0 1px 18px #02183f, 0 0 4px #02183f; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; padding: .2em .1em; margin-block: -.2em; }
+.gecit-hedef strong { font-family: var(--serif); font-size: var(--yazi-buyuk); font-weight: 400; line-height: 1.1; text-wrap: balance; text-shadow: 0 1px 18px #02183f, 0 0 4px #02183f; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; padding: .2em .1em .04em; margin-block: -.2em -.04em; }
 .gecit-hedef span { margin-top: -.6rem; font-size: var(--font-size-base); font-weight: 500; text-shadow: 0 0 10px #02183f, 0 0 3px #02183f; }
 .gecit-git, .gecit-git2 { display: inline-flex; align-items: center; min-height: 4.8rem; max-width: 100%; padding: .4rem 2.4rem; border-radius: 2.4rem; font-weight: 600; line-height: 1.3; }
 .gecit-git { background: #fff; color: #06245a; }
@@ -270,7 +273,6 @@ a.gecit-tus { display: inline-grid; place-items: center; }
   }
   .gok-sol { grid-area: saat; } .gok-sag { grid-area: hava; } .gecit { grid-area: gecit; width: 100%; }
   .gok-saat { font-size: 4.8rem; }
-  .gok-cisim { top: calc(17rem + var(--y, 20%) * .35); }
   .gok-tarih { margin-top: .6rem; font-size: var(--font-size-base); }
   .gok-yaklasan { margin-top: .6rem; }
   .hava { gap: 0; text-align: right; }
